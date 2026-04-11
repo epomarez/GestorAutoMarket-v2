@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\GestorAutoMarket_v2.Entidades\GestorAutoMarket_v2.Entidades.csproj" />
+  </ItemGroup>
+
 </Project>
