@@ -11,7 +11,7 @@ namespace GestorAutoMarket_v2.Entidades
 {
     public class Sucursal
     {
-        public int IdSucursal { get; private set; }
+        public int IdSucursal { get; set; }
 
         public string NombreSucursal { get; private set; }
 

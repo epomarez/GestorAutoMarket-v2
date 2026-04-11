@@ -11,7 +11,7 @@ namespace GestorAutoMarket_v2.Entidades
 {
     public class Persona
     {
-        public int Id { get; private set; }
+        public int Id { get; set; }
         public string Identificacion { get; private set; }
         public string NombreCompleto { get; private set; }
         public DateTime FechaNacimiento { get; private set; }

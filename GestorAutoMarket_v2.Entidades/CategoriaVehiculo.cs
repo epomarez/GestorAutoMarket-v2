@@ -22,5 +22,11 @@ namespace GestorAutoMarket_v2.Entidades
             this.NombreCategoria = nombreCategoria;
             this.Descripcion = descripcion;
         }
+
+        public CategoriaVehiculo(string nombreCategoria, string descripcion)
+        {
+            this.NombreCategoria = nombreCategoria;
+            this.Descripcion = descripcion;
+        }
     }
 }
