@@ -11,7 +11,7 @@ namespace GestorAutoMarket_v2.Entidades
 {
     public class Vehiculo
     {
-        public int IdVehiculo { get; private set; }
+        public int IdVehiculo { get; set; }
         public string Marca { get; private set; }
         public string Modelo { get; private set; }
         public int Anio { get; private set; }

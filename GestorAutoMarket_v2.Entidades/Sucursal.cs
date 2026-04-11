@@ -1,47 +1,55 @@
 ﻿/*
     UNED I Cuatrimestre.
-    Proyecto 1: Gestor AutoMarket.
-    Descripcion: Este es un proyecto en C# desarrollado en Visual Studio 2022, 
-    y forma parte del curso de Programación Avanzada en la UNED (Costa Rica).
+    Proyecto 2: Gestor AutoMarket (Cliente/Servidor)
+    Descripcion: Entidad que representa una sucursal
     Estudiante: Edrey Pomarez.
-    Fecha: 21 de Febrero del 2026
+    Fecha: Abril 2026
  */
 
 namespace GestorAutoMarket_v2.Entidades
 {
     public class Sucursal
     {
-        public int IdSucursal { get; private set; }
+        public int IdSucursal { get; set; }
 
-        public string NombreSucursal { get; private set; }
+        public string Nombre { get; set; }                    
 
-        public string Direccion { get; private set; }
+        public string Direccion { get; set; }
 
-        public string Telefono { get; private set; }
+        public string Telefono { get; set; }
 
-        public Vendedor Encargado { get; private set; }
+        public int IdVendedor { get; set; }                   
 
-        public bool EsActiva { get; private set; }
+        public Vendedor Encargado { get; set; }               
 
-        public int EncargadoID => Encargado != null ? Encargado.Id : 0;
+        public bool Activo { get; set; }                      
 
-        public string EncargadoNombre => Encargado != null ? Encargado.NombreCompleto : string.Empty;
 
-        public DateTime FechaNacimientoEncargado => Encargado != null ? Encargado.FechaNacimiento : DateTime.MinValue;
+        public string EncargadoNombre => Encargado?.NombreCompleto ?? "Sin encargado";
 
-        public DateTime FechaIngresoENcargado => Encargado != null ? Encargado.FechaIngreso : DateTime.MinValue;
+        public string EncargadoIdentificacion => Encargado?.Identificacion ?? "—";
 
-        public string TelefonoEncargado => Encargado != null ? Encargado.Telefono : string.Empty;
-
-        public Sucursal(int idSucursal, string nombreSucursal, string direccion, string telefono, Vendedor encargado, bool esActiva)
+        public Sucursal(int idSucursal, string nombre, string direccion, string telefono,
+                        int idVendedor, bool activo)
         {
-            this.IdSucursal = idSucursal;
-            this.NombreSucursal = nombreSucursal;
-            this.Direccion = direccion;
-            this.Telefono = telefono;
-            this.Encargado = encargado;
-            this.EsActiva = esActiva;
+            IdSucursal = idSucursal;
+            Nombre = nombre;
+            Direccion = direccion;
+            Telefono = telefono;
+            IdVendedor = idVendedor;
+            Activo = activo;
         }
 
+        public Sucursal(int idSucursal, string nombre, string direccion, string telefono,
+                        Vendedor encargado, bool activo)
+        {
+            IdSucursal = idSucursal;
+            Nombre = nombre;
+            Direccion = direccion;
+            Telefono = telefono;
+            Encargado = encargado;
+            IdVendedor = encargado?.Id ?? 0;
+            Activo = activo;
+        }
     }
 }

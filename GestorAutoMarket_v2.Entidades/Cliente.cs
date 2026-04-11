@@ -12,6 +12,7 @@ namespace GestorAutoMarket_v2.Entidades
     public class Cliente : Persona
     {
         public DateTime FechaRegistro { get; set; }
+        public bool Activo { get; set; }
 
         public Cliente(int id, string identificacion, string nombreCompleto,
             DateTime fechaNacimiento, DateTime fechaRegistro) : base(id, identificacion, nombreCompleto, fechaNacimiento)
