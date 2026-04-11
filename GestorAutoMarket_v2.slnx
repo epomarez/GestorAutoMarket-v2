@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Project Path="Comunicacion/Comunicacion.csproj" Id="4fd02cee-caad-4ecd-ba67-0695e572c7d4" />
+  <Project Path="GestorAutoMarket_v2.AccesoDatos/GestorAutoMarket_v2.AccesoDatos.csproj" />
+  <Project Path="GestorAutoMarket_v2.Entidades/GestorAutoMarket_v2.Entidades.csproj" />
+  <Project Path="GestorAutoMarket_v2.LogicaNegocios/GestorAutoMarket_v2.LogicaNegocios.csproj" />
+</Solution>

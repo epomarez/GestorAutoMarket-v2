@@ -8,6 +8,7 @@
  */
 
 using GestorAutoMarket_v2.Entidades;
+using GestorAutoMarket_v2.AccesoDatos;
 
 namespace GestorAutoMarket_v2.LogicaNegocios
 {
@@ -21,7 +22,7 @@ namespace GestorAutoMarket_v2.LogicaNegocios
             {
                 if (categoria == null) return false;
                 cantidadCategorias++;
-                return AccesoDatos.DataAccess.Add(Entidades.TipoEntidad.Categoria, categoria);
+                return AccesoDatos.CategoriaVehiculoData.Add(categoria);
                 // AccesoDatos.DataAccess.addCategoriaVehiculo(categoria);
             }
             catch (Exception ex)
@@ -30,11 +31,11 @@ namespace GestorAutoMarket_v2.LogicaNegocios
             }
         }
 
-        public static CategoriaVehiculo[] GetCategoriasVehiculo()
+        public static List<CategoriaVehiculo> GetCategoriasVehiculo()
         {
             try
             {
-                return (CategoriaVehiculo[])AccesoDatos.DataAccess.GetAll(TipoEntidad.Categoria);
+                return (List <CategoriaVehiculo>)AccesoDatos.CategoriaVehiculoData.GetAll();
             }
             catch (Exception ex)
             {
