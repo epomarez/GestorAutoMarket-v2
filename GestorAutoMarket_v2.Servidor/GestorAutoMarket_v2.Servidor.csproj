@@ -8,4 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\GestorAutoMarket_v2.Comunicacion\GestorAutoMarket_v2.Comunicacion.csproj" />
+    <ProjectReference Include="..\GestorAutoMarket_v2.LogicaNegocios\GestorAutoMarket_v2.LogicaNegocios.csproj" />
+  </ItemGroup>
+
 </Project>

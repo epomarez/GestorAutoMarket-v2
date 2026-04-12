@@ -9,16 +9,18 @@ using System.Threading.Tasks;
 using GestorAutoMarket_v2.Entidades;
 using GestorAutoMarket_v2.LogicaNegocios;
 
-namespace Comunicacion
+namespace GestorAutoMarket_v2.Comunicacion
 {
-    public class InfoCliente { 
+    public class InfoCliente
+    {
         public TcpClient Conexion { get; set; }
 
         public string Nombre { get; set; }
 
-        public InfoCliente(TcpClient conexion, string nombre) { 
+        public InfoCliente(TcpClient conexion, string nombre)
+        {
             Conexion = conexion;
-            Nombre = nombre;    
+            Nombre = nombre;
         }
     }
 
@@ -66,21 +68,24 @@ namespace Comunicacion
         }
         public void EscucharConexiones()
         {
-            try { 
+            try
+            {
                 while (servidorActivo)
                 {
                     TcpClient cliente = servidor!.AcceptTcpClient();
                     if (clientesConectados.Count >= MAX_CLIENTES)
                     {
-                        NuevaBitacora?.Invoke($"Conexion rechazada: Maximo de clientes {MAX_CLIENTES } alcanzado.");
+                        NuevaBitacora?.Invoke($"Conexion rechazada: Maximo de clientes {MAX_CLIENTES} alcanzado.");
                         cliente.Close();
                     }
                     Thread hiloCliente = new Thread(() => AtenderCliente(cliente));
                     hiloCliente.IsBackground = true;
                     hiloCliente.Start();
                 }
-            } catch(Exception ex) { 
-                NuevaBitacora?.Invoke($"Error al escuchar conexiones: {ex.Message}");   
+            }
+            catch (Exception ex)
+            {
+                NuevaBitacora?.Invoke($"Error al escuchar conexiones: {ex.Message}");
                 Console.WriteLine(ex.ToString());
             }
         }
@@ -91,104 +96,100 @@ namespace Comunicacion
             string nombreCliente = "Desconocido";
             InfoCliente? infoCliente = null;
 
-            try {
+            try
+            {
                 stream = cliente.GetStream();
 
                 using (StreamReader reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true))
                 using (StreamWriter writer = new StreamWriter(stream, Encoding.UTF8, leaveOpen: true) { AutoFlush = true })
                 {
-                    string? mensajeBienvenidaJson = reader.ReadLine();
-
-                    if(!string.IsNullOrEmpty(mensajeBienvenidaJson))
+                 
+                    string? linea = reader.ReadLine();
+                    if (!string.IsNullOrEmpty(linea))
                     {
-                        Mensaje? mensajeBienvenida = JsonConvert.DeserializeObject<Mensaje?>(mensajeBienvenidaJson);
-                        
-                        if(mensajeBienvenida != null && mensajeBienvenida.Accion == "CONECTAR")
+                        Mensaje? msg = JsonConvert.DeserializeObject<Mensaje>(linea);
+
+                        if (msg?.Accion == "CONECTAR")
                         {
-                            nombreCliente = mensajeBienvenida.Datos;
+                            nombreCliente = msg.Datos ?? "Cliente Anónimo";
 
                             infoCliente = new InfoCliente(cliente, nombreCliente);
                             clientesConectados.Add(infoCliente);
 
                             NuevaBitacora?.Invoke($"Cliente '{nombreCliente}' conectado. Total: {clientesConectados.Count}/{MAX_CLIENTES}");
-                            ClienteConectado?.Invoke($"Cliente '{nombreCliente}' conectado.");
+                            ClienteConectado?.Invoke(nombreCliente);
 
-                            Mensaje respuestaBienvenida = new Mensaje("Ok", "Conexion", $"Bienvenido {nombreCliente}!");
-                            string respuestaJson = JsonConvert.SerializeObject(respuestaBienvenida);
-                            writer.WriteLine( respuestaJson );
-                            writer.Flush();
-
-
+                            
+                            var respuesta = new Mensaje("Ok", "Conexion", $"Bienvenido {nombreCliente}!");
+                            writer.WriteLine(JsonConvert.SerializeObject(respuesta));
                         }
-                       
-
                     }
-                    
-                    while(cliente.Connected && servidorActivo)
+
+                  
+                    while (cliente.Connected && servidorActivo)
                     {
                         string? mensajeJson = reader.ReadLine();
                         if (string.IsNullOrEmpty(mensajeJson)) break;
 
                         NuevaBitacora?.Invoke($"Mensaje recibido de '{nombreCliente}'");
-                        Mensaje? mensaje = JsonConvert.DeserializeObject<Mensaje?>(mensajeJson);
 
+                        Mensaje? mensaje = JsonConvert.DeserializeObject<Mensaje>(mensajeJson);
                         if (mensaje != null)
                         {
                             Mensaje respuesta = ProcesarMensaje(mensaje);
-                            string respuestaJson = JsonConvert.SerializeObject(respuesta);
-                            writer.WriteLine(respuestaJson);
-                            writer.Flush();
-                            NuevaBitacora?.Invoke($"[{nombreCliente}] Respuesta enviada: {respuesta.Accion}");
+                            writer.WriteLine(JsonConvert.SerializeObject(respuesta));
                         }
                     }
                 }
-
-            } catch (Exception ex) { 
+            }
+            catch (Exception ex)
+            {
                 NuevaBitacora?.Invoke($"Error con cliente '{nombreCliente}': {ex.Message}");
-            } finally {
+            }
+            finally
+            {
                 if (infoCliente != null)
-                {
                     clientesConectados.Remove(infoCliente);
-                }
+
                 cliente.Close();
-                NuevaBitacora?.Invoke($"Cliente '{nombreCliente}' desconectado. Total: {clientesConectados.Count}/{MAX_CLIENTES}");
+                NuevaBitacora?.Invoke($"Cliente '{nombreCliente}' desconectado.");
                 ClienteDesconectado?.Invoke(nombreCliente);
-                
             }
         }
 
         private Mensaje ProcesarMensaje(Mensaje mensaje)
         {
-           Mensaje respuesta = new Mensaje();
-            try {
-                switch (mensaje.Tipo) {
-                    case "CategoriaVehiculo":
-                        CategoriaVehiculoLN categoriaLN = new CategoriaVehiculoLN();
+            var respuesta = new Mensaje();
 
-                        if(mensaje.Accion == "INSERTAR")
+            try
+            {
+                switch (mensaje.Tipo)
+                {
+                    case "CategoriaVehiculo":
+                        if (mensaje.Accion == "INSERTAR")
                         {
-                            CategoriaVehiculo? categoria = JsonConvert.DeserializeObject<CategoriaVehiculo?>(mensaje.Datos);
+                            var categoria = JsonConvert.DeserializeObject<CategoriaVehiculo>(mensaje.Datos);
                             if (categoria != null)
                             {
                                 bool exito = CategoriaVehiculoLN.AddCategoriaVehiculo(categoria);
                                 respuesta.Accion = exito ? "Ok" : "Error";
                                 respuesta.Tipo = "CategoriaVehiculo";
-                                respuesta.Datos = exito ? "Categoria insertada correctamente." : "Error al insertar categoria.";
+                                respuesta.Datos = exito ? "Categoría insertada correctamente." : "Error al insertar categoría.";
                             }
                         }
-                        else if(mensaje.Accion == "OBTENER")
+                        else if (mensaje.Accion == "OBTENER")
                         {
-                            List<CategoriaVehiculo> categorias = CategoriaVehiculoLN.GetCategoriasVehiculo();
+                            var categorias = CategoriaVehiculoLN.GetCategoriasVehiculo();
                             respuesta.Accion = "Ok";
                             respuesta.Tipo = "CategoriaVehiculo";
                             respuesta.Datos = JsonConvert.SerializeObject(categorias);
                         }
                         break;
+
                     case "Cliente":
-                        ClienteLN clienteLN = new ClienteLN();
-                        if(mensaje.Accion == "INSERTAR")
+                        if (mensaje.Accion == "INSERTAR")
                         {
-                            Cliente? cliente = JsonConvert.DeserializeObject<Cliente?>(mensaje.Datos);
+                            var cliente = JsonConvert.DeserializeObject<Cliente>(mensaje.Datos);
                             if (cliente != null)
                             {
                                 bool exito = ClienteLN.AddCliente(cliente);
@@ -197,20 +198,37 @@ namespace Comunicacion
                                 respuesta.Datos = exito ? "Cliente insertado correctamente." : "Error al insertar cliente.";
                             }
                         }
-                        else if(mensaje.Accion == "OBTENER")
+                        else if (mensaje.Accion == "OBTENER")
                         {
-                            Cliente[] clientes = ClienteLN.GetClientes();
+                            var clientes = ClienteLN.GetClientes();
                             respuesta.Accion = "Ok";
                             respuesta.Tipo = "Cliente";
                             respuesta.Datos = JsonConvert.SerializeObject(clientes);
                         }
                         break;
 
-
+                    default:
+                        respuesta.Accion = "Error";
+                        respuesta.Datos = "Tipo de mensaje no soportado.";
+                        break;
                 }
-            
-            
-            } catch (Exception ex){ }
+            }
+            catch (Exception ex)
+            {
+                respuesta.Accion = "Error";
+                respuesta.Datos = $"Error procesando mensaje: {ex.Message}";
+            }
+
+            return respuesta;
+        }
+
+        public void DetenerServidor()
+        {
+            servidorActivo = false;
+            servidor?.Stop();
+            NuevaBitacora?.Invoke("Servidor detenido.");
         }
 
     }
+
+}

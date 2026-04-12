@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Comunicacion
+namespace GestorAutoMarket_v2.Comunicacion
 {
     internal class Mensaje
     {

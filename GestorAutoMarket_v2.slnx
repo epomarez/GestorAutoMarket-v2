@@ -1,6 +1,7 @@
 <Solution>
-  <Project Path="Comunicacion/Comunicacion.csproj" Id="4fd02cee-caad-4ecd-ba67-0695e572c7d4" />
   <Project Path="GestorAutoMarket_v2.AccesoDatos/GestorAutoMarket_v2.AccesoDatos.csproj" />
+  <Project Path="GestorAutoMarket_v2.Comunicacion/GestorAutoMarket_v2.Comunicacion.csproj" />
   <Project Path="GestorAutoMarket_v2.Entidades/GestorAutoMarket_v2.Entidades.csproj" />
   <Project Path="GestorAutoMarket_v2.LogicaNegocios/GestorAutoMarket_v2.LogicaNegocios.csproj" />
+  <Project Path="GestorAutoMarket_v2.Servidor/GestorAutoMarket_v2.Servidor.csproj" Id="7d6ae4a3-8fef-4ab1-b078-f8306016119e" />
 </Solution>
